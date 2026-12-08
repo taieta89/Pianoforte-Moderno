@@ -3,11 +3,12 @@
 Web app per esercitarsi al pianoforte, pensata per iPad. Nessuna installazione, nessuna dipendenza.
 
 ## Funzioni
-- Cartella **Esercizi** → **Scala maggiore**
-- 12 tonalità, tastiera a 88 tasti o spartito
+- Cartella **Esercizi** → **Scala maggiore** e **Scala minore** (naturale, armonica, melodica)
+- 12 tonalità, tastiera con ottave numerate (49, 61, 73, 76 o 88 tasti) o spartito
+- Estensione da 1 a 4 ottave
 - Mano sinistra, destra o entrambe, con diteggiatura
 - Metronomo (30–240 BPM), cronometro o timer
-- Impostazioni: nomi delle note, 1 o 2 ottave, suoni, conteggio iniziale
+- Impostazioni: numero di tasti, grafia Fa♯/Sol♭, nomi delle note, gradi in numeri romani o Nashville Number System, suoni, conteggio iniziale
 
 ## Pubblicazione con GitHub Pages
 1. Carica `index.html`, `icon.png` e `README.md` nella radice del repository.
