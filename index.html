@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pianoforte">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Pianoforte Moderno</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--text:#111114;--muted:#6e6e73;--accent:#007aff;--soft:#cfe4ff;--fill:#e9e9ee;--ink:#1c1c1e;--rh:#007aff;--lh:#e56a00}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#98989f;--accent:#0a84ff;--soft:#a9d0ff;--fill:#2c2c2e;--ink:#f2f2f7;--rh:#0a84ff;--lh:#ff9f0a}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:1280px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:active:not(:disabled){transform:scale(.93)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:12px;gap:8px}
+header h1{font-size:20px;flex:1;text-align:center}
+.side{width:80px;display:flex}
+.side.right{justify-content:flex-end}
+.back{color:var(--accent);font-size:17px;padding:8px 0}
+.gear{width:40px;height:40px;border-radius:10px;background:linear-gradient(#d9d9de,#77777e);display:grid;place-items:center;box-shadow:0 2px 6px #0003}
+.big{font-size:32px;margin:16px 0 24px;letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px}
+.tile{width:76px;height:76px;border-radius:18px;display:grid;place-items:center;box-shadow:0 3px 10px #0002}
+.folder{background:var(--card);grid-template-columns:repeat(3,18px);gap:4px;place-content:center}
+.folder i{width:18px;height:18px;border-radius:5px;background:var(--fill)}
+.folder i:first-child{background:linear-gradient(#4da3ff,#0060df)}
+.blue{background:linear-gradient(#4da3ff,#0060df);color:#fff;font-size:40px}
+.card{background:var(--card);border-radius:18px;padding:12px;margin-bottom:10px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1;padding:6px 12px;border-radius:8px;font-size:14px;display:flex;justify-content:center;align-items:center;min-height:30px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0003;font-weight:600}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#636366}}
+#view{margin-top:6px}
+#view svg{width:100%;height:auto}
+.hint{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.toolbar .seg{flex:1 1 260px;max-width:380px}
+.toolbar .seg button{min-height:40px;font-size:16px}
+#now{display:flex;justify-content:center;gap:36px;min-height:48px;align-items:center;font-size:30px;font-weight:700}
+#now small{font-size:14px;font-weight:500;color:var(--muted);margin-right:8px}
+#now .R{color:var(--rh)} #now .L{color:var(--lh)}
+.controls{display:grid;gap:10px;grid-template-columns:1fr}
+.controls .card{margin:0}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:10px}
+.label{font-size:14px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:10px}
+.sq{width:56px;height:56px;border-radius:15px;background:var(--fill);font-size:28px;color:var(--accent);display:grid;place-items:center;flex:none}
+.value{width:96px;height:56px;border-radius:15px;background:linear-gradient(#4da3ff,#0060df);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.value small{font-size:11px;font-weight:500;opacity:.85}
+#mode{width:100%;max-width:230px}
+.transport{display:flex;justify-content:center;gap:14px;align-items:center}
+.round{width:56px;height:56px;border-radius:16px;background:var(--fill);display:grid;place-items:center;color:var(--accent)}
+.round.play{width:76px;height:76px;border-radius:22px;background:linear-gradient(#45d96a,#1fa845);color:#fff}
+.round.play.on{background:linear-gradient(#ffb340,#f28a00)}
+#status{text-align:center;color:var(--muted);font-size:18px;min-height:24px;margin-top:10px}
+@media (min-width:700px){
+  main{padding-left:24px;padding-right:24px}
+  .controls{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:repeat(auto-fill,140px)}
+  .tile{width:104px;height:104px;border-radius:24px}
+  .folder{grid-template-columns:repeat(3,24px);gap:6px} .folder i{width:24px;height:24px;border-radius:7px}
+  .app{font-size:16px} .big{font-size:44px}
+  .gear{width:48px;height:48px;border-radius:12px}
+}
+@media (min-width:1000px){.controls{grid-template-columns:repeat(4,1fr)}}
+dialog{border:0;border-radius:20px;padding:18px;width:min(92vw,420px);margin:auto;background:var(--card);color:var(--text)}
+dialog::backdrop{background:#0007}
+dialog h2{font-size:20px;margin-bottom:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--fill);font-size:15px}
+.opt .seg{width:170px;flex:none}
+.done{display:block;margin:14px auto 0;color:var(--accent);font-weight:600;font-size:17px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="side"><button class="back" id="back" hidden>‹ Indietro</button></div>
+    <h1 id="title"></h1>
+    <div class="side right"><button class="gear" id="gear" aria-label="Impostazioni"></button></div>
+  </header>
+
+  <section id="home">
+    <h2 class="big">Pianoforte<br>Moderno</h2>
+    <div class="grid">
+      <button class="app" data-go="esercizi"><span class="tile folder"><i></i><i></i><i></i><i></i><i></i><i></i></span>Esercizi</button>
+    </div>
+  </section>
+
+  <section id="esercizi" hidden>
+    <div class="grid">
+      <button class="app" data-go="scala"><span class="tile blue">♪</span>Scala maggiore</button>
+    </div>
+  </section>
+
+  <section id="scala" hidden>
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" id="viewSeg"></div>
+        <div class="seg" id="handSeg" aria-label="Mano"></div>
+      </div>
+      <div id="now"></div>
+      <div id="view"></div>
+      <p class="hint" id="notes"></p>
+    </div>
+    <div class="controls">
+    <div class="card ctl">
+      <span class="label">Tonalità</span>
+      <div class="stepper">
+        <button class="sq" id="keyDown" aria-label="Tonalità precedente">−</button>
+        <div class="value"><span id="keyVal"></span><small>maggiore</small></div>
+        <button class="sq" id="keyUp" aria-label="Tonalità successiva">+</button>
+      </div>
+    </div>
+    <div class="card ctl">
+      <span class="label">Metronomo</span>
+      <div class="stepper">
+        <button class="sq" id="bpmDown" aria-label="Più lento">−</button>
+        <div class="value"><span id="bpmVal"></span><small>BPM</small></div>
+        <button class="sq" id="bpmUp" aria-label="Più veloce">+</button>
+      </div>
+    </div>
+    <div class="card ctl">
+        <span class="label" id="timeLabel"></span>
+        <div class="stepper">
+          <button class="sq" id="minDown" aria-label="Un minuto in meno">−</button>
+          <div class="value"><span id="timeVal"></span><small id="timeSub"></small></div>
+          <button class="sq" id="minUp" aria-label="Un minuto in più">+</button>
+        </div>
+      <div class="seg" id="mode"></div>
+    </div>
+    <div class="card ctl">
+      <span class="label">Esercizio</span>
+      <div class="transport">
+      <button class="round" id="restart" aria-label="Riavvia"></button>
+      <button class="round play" id="play" aria-label="Avvia"></button>
+      <button class="round" id="stop" aria-label="Termina"></button>
+    </div>
+    </div>
+    </div>
+    <p id="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<dialog id="settings">
+  <h2>Impostazioni</h2>
+  <div id="opts"></div>
+  <button class="done" id="close">Fine</button>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---------- Icone ---------- */
+const icon = (body, size = 26) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${body}</svg>`;
+const line = body => `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
+const ICONS = {
+  play: icon('<path d="M7 4.5v15l13-7.5z"/>', 34),
+  pause: icon('<rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/>', 34),
+  stop: icon('<rect x="5" y="5" width="14" height="14" rx="2.5"/>'),
+  restart: icon(line('<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M6 2.5v4h4"/>')),
+  watch: icon(line('<circle cx="12" cy="14" r="7.5"/><path d="M12 14V9.5M10 2.5h4M12 2.5v4M18 7l1.5-1.5"/>'), 20),
+  timer: icon(line('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'), 20),
+  gear: `<svg width="30" height="30" viewBox="-16 -16 32 32" aria-hidden="true" fill="none" stroke="#2c2c2e">
+    <circle r="11" stroke-width="3" stroke-dasharray="2.2 2.12"/><circle r="9" stroke-width="2"/>
+    <circle r="2.5" stroke-width="2"/><path d="M0-9V-2M7.8 4.5L2 1.2M-7.8 4.5L-2 1.2" stroke-width="2"/></svg>`
+};
+
+/* ---------- Teoria musicale ---------- */
+const LETTERS = ['C','D','E','F','G','A','B'];
+const SOLFA = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const NATURAL = [0,2,4,5,7,9,11];
+const MAJOR = [0,2,4,5,7,9,11];
+// letter: indice della nota; sig: alterazioni in chiave (+ diesis, - bemolli); fing: diteggiatura mano destra (fing, top) e sinistra (lf, ls)
+const KEYS = [
+  {letter:0, acc:0,  sig:0,  fing:[1,2,3,1,2,3,4], top:5, lf:[1,4,3,2,1,3,2], ls:5},
+  {letter:1, acc:-1, sig:-5, fing:[2,3,1,2,3,4,1], top:2, lf:[3,2,1,4,3,2,1], ls:3},
+  {letter:1, acc:0,  sig:2,  fing:[1,2,3,1,2,3,4], top:5, lf:[1,4,3,2,1,3,2], ls:5},
+  {letter:2, acc:-1, sig:-3, fing:[3,1,2,3,4,1,2], top:3, lf:[3,2,1,4,3,2,1], ls:3},
+  {letter:2, acc:0,  sig:4,  fing:[1,2,3,1,2,3,4], top:5, lf:[1,4,3,2,1,3,2], ls:5},
+  {letter:3, acc:0,  sig:-1, fing:[1,2,3,4,1,2,3], top:4, lf:[1,4,3,2,1,3,2], ls:5},
+  {letter:3, acc:1,  sig:6,  fing:[2,3,4,1,2,3,1], top:2, lf:[4,3,2,1,3,2,1], ls:4},
+  {letter:4, acc:0,  sig:1,  fing:[1,2,3,1,2,3,4], top:5, lf:[1,4,3,2,1,3,2], ls:5},
+  {letter:5, acc:-1, sig:-4, fing:[3,4,1,2,3,1,2], top:3, lf:[3,2,1,4,3,2,1], ls:3},
+  {letter:5, acc:0,  sig:3,  fing:[1,2,3,1,2,3,4], top:5, lf:[1,4,3,2,1,3,2], ls:5},
+  {letter:6, acc:-1, sig:-2, fing:[4,1,2,3,1,2,3], top:4, lf:[3,2,1,4,3,2,1], ls:3},
+  {letter:6, acc:0,  sig:5,  fing:[1,2,3,1,2,3,4], top:5, lf:[1,3,2,1,4,3,2], ls:4}
+];
+const accSign = a => a === 1 ? '♯' : a === -1 ? '♭' : '';
+const noteName = (letter, acc) => (prefs.names === 'it' ? SOLFA : LETTERS)[letter] + accSign(acc);
+
+function buildScale(k, octaves, hand = 'R') {
+  const key = KEYS[k];
+  const baseOct = (k >= 8 ? 3 : 4) - (hand === 'L' ? 1 : 0);  // la sinistra suona un'ottava sotto
+  const baseMidi = 12 * (baseOct + 1) + NATURAL[key.letter] + key.acc;
+  const out = [];
+  for (let i = 0; i <= 7 * octaves; i++) {
+    const midi = baseMidi + 12 * Math.floor(i / 7) + MAJOR[i % 7];
+    const step = baseOct * 7 + key.letter + i;    // posizione diatonica (per lo spartito)
+    const letter = step % 7;
+    const natural = 12 * (Math.floor(step / 7) + 1) + NATURAL[letter];
+    out.push({midi, step, letter, acc: midi - natural, finger: hand === 'L' ? (i === 0 ? key.ls : key.lf[i % 7]) : (i === 7 * octaves ? key.top : key.fing[i % 7])});
+  }
+  return out;
+}
+
+/* ---------- Preferenze ---------- */
+const defaults = {key:0, bpm:80, mode:'watch', minutes:5, view:'keyboard', names:'it', octaves:1, sound:'on', click:'on', fingers:'on', countin:'on', hand:'both'};
+let prefs = {...defaults};
+try { prefs = {...defaults, ...JSON.parse(localStorage.getItem('pm-prefs') || '{}')}; } catch (e) {}
+const save = () => { try { localStorage.setItem('pm-prefs', JSON.stringify(prefs)); } catch (e) {} };
+
+/* ---------- Stato dell'esercizio ---------- */
+let parts, seq;                 // seq: indici di scale, salita + discesa
+let state = 'stopped';          // stopped | playing | paused
+let pos = -1;                   // posizione mostrata nella sequenza
+let nextPos = 0, nextTime = 0, countLeft = 0, queue = [], loop = null;
+let elapsed = 0, startedAt = 0, ctx = null, bus = null, wake = null;
+
+function rebuild() {
+  const hands = prefs.hand === 'both' ? ['L','R'] : [prefs.hand];
+  parts = hands.map(hand => ({hand, notes: buildScale(prefs.key, prefs.octaves, hand)}));
+  const up = parts[0].notes.map((_, i) => i);
+  seq = up.concat(up.slice(1, -1).reverse());
+  pos = -1; nextPos = 0; queue = [];
+}
+
+/* ---------- Audio ---------- */
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!ctx) ctx = new AC();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (ctx.state !== 'running') ctx.resume();
+}
+function newBus() { bus = ctx.createGain(); bus.connect(ctx.destination); }
+function tone(freq, t, dur, vol, type) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ---------- Motore ---------- */
+const now = () => performance.now();
+const seconds = () => (elapsed + (state === 'playing' && countLeft === 0 && startedAt ? now() - startedAt : 0)) / 1000;
+
+function tick() {
+  while (nextTime < ctx.currentTime + 0.12) {
+    const beat = 60 / prefs.bpm;
+    if (countLeft > 0) {
+      tone(1500, nextTime, 0.05, 0.4, 'square');
+      queue.push({t: nextTime, count: countLeft});
+      countLeft--;
+    } else {
+      const i = nextPos % seq.length;
+      if (prefs.click === 'on') tone(i === 0 ? 1500 : 1000, nextTime, 0.04, 0.25, 'square');
+      if (prefs.sound === 'on') parts.forEach(p => tone(440 * Math.pow(2, (p.notes[seq[i]].midi - 69) / 12), nextTime, Math.min(beat * 1.3, 1.6), 0.35 / Math.sqrt(parts.length), 'triangle'));
+      queue.push({t: nextTime, pos: i});
+      nextPos = i + 1;
+    }
+    nextTime += beat;
+  }
+  while (queue.length && queue[0].t <= ctx.currentTime) {
+    const e = queue.shift();
+    if (e.count) $('status').textContent = 'Pronti… ' + (5 - e.count);
+    else {
+      if (!startedAt) startedAt = now();
+      pos = e.pos; $('status').textContent = ''; drawView();
+    }
+  }
+  if (prefs.mode === 'timer' && seconds() >= prefs.minutes * 60) {
+    finish('Tempo scaduto! Ottimo lavoro.');
+    newBus(); [0, .25, .5].forEach(d => tone(880, ctx.currentTime + .05 + d, .2, .5, 'sine'));
+    return;
+  }
+  drawTime();
+}
+
+function play() {
+  initAudio(); newBus();
+  const fresh = state === 'stopped';
+  state = 'playing';
+  countLeft = fresh && prefs.countin === 'on' ? 4 : 0;
+  nextPos = pos + 1;
+  nextTime = ctx.currentTime + 0.08;
+  queue = []; startedAt = 0;
+  $('status').textContent = '';
+  loop = setInterval(tick, 25);
+  navigator.wakeLock?.request('screen').then(w => { if (state === 'playing') wake = w; else w.release(); }).catch(() => {});
+  drawControls(); tick();
+}
+function halt() {
+  clearInterval(loop); queue = []; countLeft = 0;
+  if (bus) bus.disconnect();
+  wake?.release().catch(() => {}); wake = null;
+}
+function pause() {
+  if (state !== 'playing') return;
+  if (startedAt) elapsed += now() - startedAt;
+  startedAt = 0;
+  // se la pausa arriva durante il conteggio iniziale, alla ripresa si riconta
+  state = pos < 0 && elapsed === 0 ? 'stopped' : 'paused';
+  halt();
+  $('status').textContent = state === 'paused' ? 'In pausa' : '';
+  drawControls(); drawTime();
+}
+function reset() {
+  halt(); state = 'stopped'; elapsed = 0; startedAt = 0; pos = -1; nextPos = 0;
+  $('status').textContent = '';
+  drawControls(); drawTime(); drawView();
+}
+function finish(message) {
+  const total = Math.round(seconds());
+  reset();
+  $('status').textContent = message || (total ? `Esercizio terminato · durata ${clock(total)}` : '');
+}
+
+/* ---------- Disegno ---------- */
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function drawTime() {
+  const timer = prefs.mode === 'timer';
+  $('timeLabel').textContent = timer ? 'Timer' : 'Cronometro';
+  $('timeVal').textContent = !timer ? clock(seconds())
+    : state === 'stopped' ? prefs.minutes : clock(Math.ceil(Math.max(0, prefs.minutes * 60 - seconds())));
+  $('timeSub').textContent = timer ? (state === 'stopped' ? 'minuti' : 'rimanenti') : 'trascorsi';
+  $('minDown').disabled = !timer || state !== 'stopped' || prefs.minutes <= 1;
+  $('minUp').disabled = !timer || state !== 'stopped' || prefs.minutes >= 120;
+}
+function drawControls() {
+  const on = state === 'playing';
+  $('play').innerHTML = on ? ICONS.pause : ICONS.play;
+  $('play').classList.toggle('on', on);
+  $('play').setAttribute('aria-label', on ? 'Pausa' : 'Avvia');
+  $('stop').disabled = state === 'stopped';
+}
+
+const HAND = {R:{name:'Destra', soft:'#cfe4ff', mid:'#4d9af0', on:'#0066e0', text:'#0b3d75'},
+              L:{name:'Sinistra', soft:'#ffe0bd', mid:'#f09a45', on:'#d95f00', text:'#7a3600'}};
+
+function drawKeyboard() {
+  const isBlack = m => [1,3,6,8,10].includes(m % 12);
+  const W = 20, H = 180;                       // 88 tasti: La0 (21) - Do8 (108), 52 bianchi
+  const maps = parts.map(p => ({hand: p.hand, notes: new Map(p.notes.map(n => [n.midi, n])),
+                                current: pos >= 0 ? p.notes[seq[pos]].midi : null}));
+  const key = (m, x, width, height, black) => {
+    const used = maps.filter(p => p.notes.has(m));
+    const cur = used.find(p => p.current === m);
+    const shade = h => black ? HAND[h].mid : HAND[h].soft;
+    const fill = cur ? HAND[cur.hand].on : used.length ? shade(used[used.length - 1].hand) : (black ? '#1c1c1e' : '#fff');
+    let out = `<rect data-midi="${m}" x="${x}" y="0" width="${width}" height="${height}" rx="2" fill="${fill}" stroke="#555" stroke-width=".8"/>`;
+    // tasto usato da entrambe le mani: metà alta sinistra, metà bassa destra
+    if (!cur && used.length === 2) out += `<rect x="${x + .5}" y=".5" width="${width - 1}" height="${height / 2}" fill="${shade('L')}"/>`;
+    if (!used.length) return out;
+    const n = used[0].notes.get(m), cx = x + width / 2;
+    const color = h => cur || black ? '#fff' : HAND[h].text;
+    out += `<text x="${cx}" y="${height - 6}" font-size="${black ? 6.5 : 9}" font-weight="700" text-anchor="middle" fill="${color(cur ? cur.hand : used[used.length - 1].hand)}">${noteName(n.letter, n.acc)}</text>`;
+    if (prefs.fingers === 'on') used.slice().reverse().forEach((p, i) => {
+      out += `<text x="${cx}" y="${height - 19 - i * 13}" font-size="${black ? 9 : 11}" text-anchor="middle" fill="${color(p.hand)}">${p.notes.get(m).finger}</text>`;
+    });
+    return out;
+  };
+  let white = '', black = '', x = 0, middle = 0;
+  for (let m = 21; m <= 108; m++) {
+    if (isBlack(m)) { black += key(m, x - W * .33, W * .66, H * .62, true); continue; }
+    if (m === 60) middle = x + W / 2;
+    white += key(m, x, W, H, false);
+    x += W;
+  }
+  return `<svg viewBox="-1 -1 ${x + 2} ${H + 14}" role="img" aria-label="Tastiera a 88 tasti">${white}${black}<circle cx="${middle}" cy="${H + 7}" r="3" fill="var(--muted)"/></svg>`;
+}
+
+function drawStaff() {
+  const G = 8, W = 900;                        // G: distanza tra le righe
+  const sig = KEYS[prefs.key].sig;
+  const SHARPS = [38,35,39,36,33,37,34], FLATS = [34,37,33,36,32,35,31];
+  let s = '', y = 0;
+  const staves = parts.slice().reverse();      // destra sopra, sinistra sotto
+  const start = 56 + Math.abs(sig) * 8, gap = (W - 8 - start) / seq.length;
+  staves.forEach(({hand, notes}) => {
+    const bottom = hand === 'R' ? 30 : 18;     // riga più bassa: Mi4 (violino) o Sol2 (basso)
+    const steps = notes.map(n => n.step);
+    const above = Math.max(28, (Math.max(...steps) - bottom - 8) * G / 2 + 28);
+    const below = Math.max(16, (bottom - Math.min(...steps)) * G / 2 + 8);
+    const y0 = y + above;
+    const Y = step => y0 + 4 * G - (step - bottom) * G / 2;
+    for (let i = 0; i < 5; i++) s += `<path d="M2 ${y0 + i * G}H${W - 2}" stroke="var(--muted)" stroke-width="1"/>`;
+    if (hand === 'R') {
+      s += `<path transform="translate(18 ${Y(32)})" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"
+        d="M1 3C-3 3-4-4 1-6C8-8 11 1 7 5C2 11-9 8-9-1C-9-11 7-17 7-27C7-35 2-35 0-29C-2-23 0-17 1-10L5 15C6 22-2 24-4 19"/>`;
+    } else {                                   // chiave di basso, centrata sulla riga del Fa
+      const f = Y(24);
+      s += `<g fill="var(--ink)"><circle cx="12" cy="${f}" r="3.2"/><circle cx="31" cy="${f - 4}" r="1.8"/><circle cx="31" cy="${f + 4}" r="1.8"/>
+        <path d="M10 ${f - 1}C11 ${f - 11} 27 ${f - 11} 26 ${f + 2}C26 ${f + 13} 18 ${f + 19} 9 ${f + 22}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/></g>`;
+    }
+    for (let i = 0; i < Math.abs(sig); i++) {
+      const yy = Y((sig > 0 ? SHARPS : FLATS)[i] - (hand === 'L' ? 14 : 0));
+      s += `<text x="${42 + i * 8}" y="${yy + (sig > 0 ? 5 : 3)}" font-size="${sig > 0 ? 15 : 17}" text-anchor="middle" fill="var(--ink)">${sig > 0 ? '♯' : '♭'}</text>`;
+    }
+    const labelY = y0 + 4 * G + below + 8;
+    seq.forEach((idx, i) => {
+      const n = notes[idx], nx = start + gap * (i + .5), ny = Y(n.step);
+      const cur = i === pos;
+      const color = cur ? HAND[hand].on : 'var(--ink)';
+      for (let st = bottom - 2; st >= n.step; st -= 2) s += `<path d="M${nx - 8} ${Y(st)}h16" stroke="var(--muted)"/>`;
+      for (let st = bottom + 10; st <= n.step; st += 2) s += `<path d="M${nx - 8} ${Y(st)}h16" stroke="var(--muted)"/>`;
+      const stemUp = n.step < bottom + 4;
+      s += `<ellipse cx="${nx}" cy="${ny}" rx="5" ry="3.7" transform="rotate(-20 ${nx} ${ny})" fill="${color}"/>`;
+      s += `<path d="M${stemUp ? nx + 4.4 : nx - 4.4} ${ny}v${stemUp ? -26 : 26}" stroke="${color}" stroke-width="1.3"/>`;
+      if (prefs.fingers === 'on') s += `<text x="${nx}" y="${labelY}" font-size="11" text-anchor="middle" fill="${cur ? color : 'var(--muted)'}">${n.finger}</text>`;
+      s += `<text x="${nx}" y="${labelY + 13}" font-size="10" text-anchor="middle" font-weight="${cur ? 700 : 400}" fill="${cur ? color : 'var(--muted)'}">${noteName(n.letter, n.acc)}</text>`;
+    });
+    s += `<path d="M${W - 2} ${y0}v${4 * G}" stroke="var(--muted)" stroke-width="2"/>`;
+    y = labelY + 20;
+  });
+  return `<svg viewBox="0 0 ${W} ${y}" role="img" aria-label="Spartito">${s}</svg>`;
+}
+
+function drawView() {
+  $('view').innerHTML = prefs.view === 'keyboard' ? drawKeyboard() : drawStaff();
+  $('now').innerHTML = parts.map(p => {
+    const n = pos >= 0 ? p.notes[seq[pos]] : p.notes[0];
+    return `<span class="${p.hand}"><small>${HAND[p.hand].name}</small>${noteName(n.letter, n.acc)}${prefs.fingers === 'on' ? `<small> · dito ${n.finger}</small>` : ''}</span>`;
+  }).join('');
+}
+function drawAll() {
+  const k = KEYS[prefs.key];
+  $('notes').hidden = prefs.view !== 'keyboard' && prefs.fingers !== 'on';
+  $('keyVal').textContent = noteName(k.letter, k.acc);
+  $('bpmVal').textContent = prefs.bpm;
+  $('notes').textContent = prefs.fingers === 'on' ? 'I numeri indicano le dita (1 = pollice) · il punto sotto la tastiera è il Do centrale' : 'Il punto sotto la tastiera è il Do centrale';
+  drawControls(); drawTime(); drawView();
+}
+
+/* ---------- Selettori e impostazioni ---------- */
+function segment(el, name, options, after) {
+  const render = () => {
+    el.innerHTML = '';
+    options.forEach(([value, label, aria]) => {
+      const b = document.createElement('button');
+      b.innerHTML = label;
+      if (aria) b.setAttribute('aria-label', aria);
+      b.setAttribute('aria-pressed', prefs[name] === value);
+      b.onclick = () => { if (prefs[name] === value) return; prefs[name] = value; save(); render(); after?.(); };
+      el.appendChild(b);
+    });
+  };
+  render();
+}
+const onOff = [['on','Sì'],['off','No']];
+[
+  ['Nomi delle note', 'names', [['it','Do Re Mi'],['en','C D E']]],
+  ['Estensione', 'octaves', [[1,'1 ottava'],[2,'2 ottave']], () => { reset(); rebuild(); }],
+  ['Suono delle note', 'sound', onOff],
+  ['Click del metronomo', 'click', onOff],
+  ['Conteggio iniziale', 'countin', onOff],
+  ['Diteggiatura', 'fingers', onOff]
+].forEach(([label, name, options, before]) => {
+  const row = document.createElement('div');
+  row.className = 'opt';
+  row.innerHTML = `<span>${label}</span><div class="seg"></div>`;
+  $('opts').appendChild(row);
+  segment(row.querySelector('.seg'), name, options, () => { before?.(); drawAll(); });
+});
+segment($('viewSeg'), 'view', [['keyboard','Tastiera'],['staff','Spartito']], drawAll);
+segment($('handSeg'), 'hand', [['L','Sinistra'],['R','Destra'],['both','Entrambe']], () => restartScale());
+segment($('mode'), 'mode', [['watch', ICONS.watch, 'Cronometro'], ['timer', ICONS.timer, 'Timer']], () => { reset(); });
+
+// tenendo premuto + o - il valore scorre
+function holdable(button, action) {
+  let delay, repeat;
+  const end = () => { clearTimeout(delay); clearInterval(repeat); };
+  button.addEventListener('pointerdown', e => {
+    if (e.button || button.disabled) return;
+    end(); action();
+    delay = setTimeout(() => repeat = setInterval(action, 80), 450);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(t => button.addEventListener(t, end));
+  button.addEventListener('click', e => { if (e.detail === 0) action(); });   // tastiera
+  button.addEventListener('contextmenu', e => e.preventDefault());
+}
+const setBpm = d => { prefs.bpm = Math.min(240, Math.max(30, prefs.bpm + d)); $('bpmVal').textContent = prefs.bpm; save(); };
+const setMin = d => { prefs.minutes = Math.min(120, Math.max(1, prefs.minutes + d)); save(); drawTime(); };
+holdable($('bpmDown'), () => setBpm(-1));
+holdable($('bpmUp'), () => setBpm(1));
+holdable($('minDown'), () => setMin(-1));
+holdable($('minUp'), () => setMin(1));
+
+function restartScale() {
+  const wasPlaying = state === 'playing';
+  if (wasPlaying) pause();          // il tempo continua a sommarsi, la scala riparte da capo
+  rebuild(); drawAll();
+  if (wasPlaying) play();
+}
+const setKey = d => { prefs.key = (prefs.key + d + 12) % 12; save(); restartScale(); };
+$('keyDown').onclick = () => setKey(-1);
+$('keyUp').onclick = () => setKey(1);
+$('play').onclick = () => state === 'playing' ? pause() : play();
+$('stop').onclick = () => finish();
+$('restart').onclick = () => { reset(); play(); };
+
+/* ---------- Navigazione (funziona anche col tasto indietro) ---------- */
+const PAGES = {home:{title:''}, esercizi:{title:'Esercizi', parent:'home'}, scala:{title:'Scala maggiore', parent:'esercizi'}};
+let page = 'home';
+function route() {
+  const target = location.hash.slice(1);
+  page = PAGES[target] ? target : 'home';
+  if (page !== 'scala') pause();
+  Object.keys(PAGES).forEach(p => $(p).hidden = p !== page);
+  $('title').textContent = PAGES[page].title;
+  $('back').hidden = page === 'home';
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+$('back').onclick = () => location.hash = PAGES[page].parent;
+$('gear').innerHTML = ICONS.gear;
+$('gear').onclick = () => { pause(); $('settings').showModal(); };
+$('close').onclick = () => $('settings').close();
+$('restart').innerHTML = ICONS.restart;
+$('stop').innerHTML = ICONS.stop;
+window.addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+rebuild(); drawAll(); route();
+</script>
+</body>
+</html>
