@@ -3,7 +3,8 @@
 Web app per esercitarsi al pianoforte, pensata per iPad. Nessuna installazione, nessuna dipendenza.
 
 ## Funzioni
-- Cartella **Esercizi** → **Scala maggiore** e **Scala minore** (naturale, armonica, melodica)
+- Cartella **Esercizi** → **Scala maggiore** e **Scala minore** (naturale, armonica, melodica, jazz)
+- Cartella **Visualizzazioni** → **Gradi della scala** (quiz sui gradi con statistiche)
 - 12 tonalità, tastiera con ottave numerate (49, 61, 73, 76 o 88 tasti) o spartito
 - Estensione da 1 a 4 ottave
 - Mano sinistra, destra o entrambe, con diteggiatura
